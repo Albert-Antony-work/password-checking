@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram: Contact @BotFather</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .tg-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 54px;
+      background: var(--tg-header-bg);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+
+    @media (min-width: 768px) {
+      .tg-header {
+        padding: 0 32px;
+      }
+    }
+
+    .tg-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--tg-text-primary);
+    }
+
+    .tg-brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #37aee2 0%, #1e96c8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tg-brand-name {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+    }
+
+    .btn-download {
+      background: var(--tg-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s var(--tg-ease), transform 0.15s var(--tg-ease);
+    }
+
+    .btn-download:hover {
+      background: var(--tg-blue-hover);
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 5;
+      min-height: calc(100vh - 54px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 36px;
+    }
+
+    .bot-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--tg-card-bg);
+      border-radius: 22px;
+      box-shadow: var(--tg-shadow);
+      padding: 36px 28px 34px;
+      text-align: center;
+      animation: cardEnter 0.45s var(--tg-ease) both;
+    }
+
+    .avatar-wrap {
+      width: 124px;
+      height: 124px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #e6f2fb;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bot-title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .bot-title {
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--tg-text-primary);
+      letter-spacing: -0.3px;
+    }
+
+    .verified-badge {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: inline-flex;
+    }
+
+    .bot-handle {
+      font-size: 15px;
+      color: var(--tg-text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .bot-users {
+      font-size: 14.5px;
+      color: var(--tg-text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .bot-bio {
+      font-size: 15.5px;
+      line-height: 1.48;
+      color: var(--tg-text-primary);
+      max-width: 310px;
+      margin: 0 auto 26px;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary-pill {
+      width: 200px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--tg-blue);
+      color: #ffffff;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s var(--tg-ease), transform 0.15s var(--tg-ease), box-shadow 0.2s var(--tg-ease);
+    }
+
+    .btn-primary-pill:hover {
+      background: var(--tg-blue-hover);
+      box-shadow: 0 4px 12px rgba(41, 144, 234, 0.32);
+    }
+
+    .btn-primary-pill:active,
+    .btn-outline-pill:active {
+      transform: scale(0.97);
+    }
+
+    .btn-outline-pill {
+      width: 200px;
+      height: 44px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--tg-blue);
+      border: 1.5px solid var(--tg-blue);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s var(--tg-ease), transform 0.15s var(--tg-ease);
+    }
+
+    .btn-outline-pill:hover {
+      background: rgba(41, 144, 234, 0.08);
+    }
+
+    .bot-footer-hint {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--tg-text-secondary);
+      max-width: 270px;
+      margin: 0 auto;
+    }
+
+    .bot-footer-hint strong {
+      font-weight: 700;
+      color: var(--tg-text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="tg-wallpaper" aria-hidden="true"></div>
+
+  <header class="tg-header">
+    <a href="index.html" class="tg-brand">
+      <span class="tg-brand-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z" fill="#ffffff"/>
+        </svg>
+      </span>
+      <span class="tg-brand-name">Telegram</span>
+    </a>
+
+    <a href="login.html" class="btn-download ripple-btn">DOWNLOAD</a>
+  </header>
+
+  <main class="page-wrapper">
+    <section class="bot-card" aria-label="BotFather Telegram Profile">
+      <div class="avatar-wrap">
+        <img
+          src="https://telegrambots.github.io/book/1/docs/logo-bot-father.jpg"
+          alt="BotFather Avatar"
+          onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 120%22><circle cx=%2260%22 cy=%2260%22 r=%2260%22 fill=%22%2339a2db%22/><text x=%2260%22 y=%2272%22 font-size=%2244%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22>BF</text></svg>'"
+        />
+      </div>
+
+      <div class="bot-title-row">
+        <h1 class="bot-title">BotFather</h1>
+        <span class="verified-badge" title="Verified Bot">
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <path fill="#2990ea" d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12z"/>
+            <path fill="#ffffff" d="M10.09 16.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="bot-handle">@BotFather</div>
+      <div class="bot-users">7 863 582 monthly users</div>
+
+      <p class="bot-bio">
+        BotFather is the one bot to rule them all. Use it to create new bot accounts and manage your existing bots.
+      </p>
+
+      <div class="action-stack">
+        <a href="login.html" class="btn-primary-pill ripple-btn">START BOT</a>
+        <a href="login.html" class="btn-outline-pill ripple-btn ripple-btn-outline">OPEN IN WEB</a>
+      </div>
+
+      <p class="bot-footer-hint">
+        If you have <strong>Telegram</strong>, you can launch <strong>BotFather</strong> right away.
+      </p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

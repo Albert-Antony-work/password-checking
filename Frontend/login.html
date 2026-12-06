@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram Web — Sign in</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .login-stage {
+      position: relative;
+      z-index: 5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 16px 32px;
+    }
+
+    .card-anchor {
+      position: relative;
+      width: 100%;
+      max-width: 416px;
+    }
+
+    .theme-fab {
+      position: absolute;
+      top: -48px;
+      right: 6px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(74, 114, 71, 0.45);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.25s var(--tg-ease), transform 0.2s var(--tg-ease);
+      z-index: 15;
+    }
+
+    .theme-fab:hover {
+      background: rgba(58, 95, 56, 0.65);
+      transform: scale(1.06);
+    }
+
+    .auth-card {
+      width: 100%;
+      background: var(--tg-card-bg);
+      border-radius: 24px;
+      box-shadow: var(--tg-shadow);
+      padding: 42px 34px 36px;
+      text-align: center;
+      animation: cardEnter 0.42s var(--tg-ease) both;
+    }
+
+    @media (max-width: 420px) {
+      .auth-card {
+        padding: 36px 22px 30px;
+      }
+    }
+
+    .tg-logo-circle {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: var(--tg-blue);
+      margin: 0 auto 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(41, 144, 234, 0.24);
+    }
+
+    .auth-title {
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--tg-text-primary);
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .auth-subtitle {
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--tg-text-secondary);
+      max-width: 265px;
+      margin: 0 auto 30px;
+    }
+
+    /* Material Outlined Floating Input */
+    .field-group {
+      position: relative;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .tg-input-box {
+      width: 100%;
+      height: 54px;
+      border: 1.5px solid var(--tg-border);
+      border-radius: 12px;
+      background: transparent;
+      padding: 0 16px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--tg-text-primary);
+      outline: none;
+      transition: border-color 0.2s var(--tg-ease), box-shadow 0.2s var(--tg-ease);
+    }
+
+    .tg-input-box:hover {
+      border-color: #b4bcc4;
+    }
+
+    .tg-input-box:focus,
+    .field-group.open .tg-input-box {
+      border-color: var(--tg-blue);
+      box-shadow: 0 0 0 1px var(--tg-blue);
+    }
+
+    .floating-label {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 0 5px;
+      background: var(--tg-card-bg);
+      color: var(--tg-text-secondary);
+      font-size: 16px;
+      pointer-events: none;
+      transition: top 0.18s var(--tg-ease), font-size 0.18s var(--tg-ease), color 0.18s var(--tg-ease), background 0.3s var(--tg-ease);
+    }
+
+    .field-group.has-value .floating-label,
+    .tg-input-box:focus + .floating-label,
+    .field-group.open .floating-label {
+      top: 0;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .tg-input-box:focus + .floating-label,
+    .field-group.open .floating-label {
+      color: var(--tg-blue);
+    }
+
+    .chevron-icon {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--tg-text-secondary);
+      pointer-events: none;
+      transition: transform 0.22s var(--tg-ease), color 0.2s var(--tg-ease);
+    }
+
+    .field-group.open .chevron-icon {
+      transform: translateY(-50%) rotate(180deg);
+      color: var(--tg-blue);
+    }
+
+    /* Searchable Country Dropdown */
+    .country-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 230px;
+      overflow-y: auto;
+      background: var(--tg-card-bg);
+      border: 1px solid var(--tg-border);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      z-index: 30;
+      display: none;
+      padding: 6px 0;
+    }
+
+    .field-group.open .country-dropdown {
+      display: block;
+      animation: cardEnter 0.18s var(--tg-ease) both;
+    }
+
+    .country-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.15s ease;
+    }
+
+    .country-item:hover {
+      background: rgba(41, 144, 234, 0.09);
+    }
+
+    .country-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .country-code {
+      color: var(--tg-text-secondary);
+      font-weight: 500;
+    }
+
+    .btn-next {
+      width: 100%;
+      height: 52px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 12px;
+      background: var(--tg-blue-soft);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.24s var(--tg-ease), transform 0.15s var(--tg-ease), box-shadow 0.24s var(--tg-ease);
+    }
+
+    .btn-next.ready {
+      background: var(--tg-blue);
+      box-shadow: 0 4px 14px rgba(41, 144, 234, 0.3);
+    }
+
+    .btn-next.ready:hover {
+      background: var(--tg-blue-hover);
+    }
+
+    .btn-next:active {
+      transform: scale(0.985);
+    }
+
+    .qr-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 22px;
+      background: none;
+      border: none;
+      color: var(--tg-blue);
+      font-size: 14.5px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .qr-link:hover {
+      background: rgba(41, 144, 234, 0.08);
+    }
+
+    .error-hint {
+      font-size: 12.5px;
+      color: #e53935;
+      margin-top: -12px;
+      margin-bottom: 12px;
+      text-align: left;
+      padding-left: 4px;
+      display: none;
+    }
+
+    .error-hint.visible {
+      display: block;
+    }
+
+    /* QR View inside card */
+    .qr-view {
+      display: none;
+    }
+
+    .qr-box {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 22px;
+      padding: 14px;
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1.5px solid var(--tg-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-steps {
+      text-align: left;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--tg-text-primary);
+      max-width: 280px;
+      margin: 0 auto 20px;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="tg-wallpaper" aria-hidden="true"></div>
+
+  <main class="login-stage">
+    <div class="card-anchor">
+      <button type="button" class="theme-fab" onclick="toggleTheme()" aria-label="Toggle Dark Mode" title="Toggle Theme">
+        <svg id="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z"/>
+        </svg>
+        <svg id="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+          <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+        </svg>
+      </button>
+
+      <section class="auth-card" id="loginCard">
+        <!-- Phone Login View -->
+        <div id="phoneView">
+          <div class="tg-logo-circle">
+            <svg width="68" height="68" viewBox="0 0 24 24" fill="none">
+              <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z" fill="#ffffff"/>
+            </svg>
+          </div>
+
+          <h1 class="auth-title">Sign in to Telegram</h1>
+          <p class="auth-subtitle">Please confirm your country code and enter your phone number.</p>
+
+          <form id="loginForm" novalidate>
+            <!-- Country Selector -->
+            <div class="field-group" id="countryGroup">
+              <input
+                type="text"
+                id="countryInput"
+                class="tg-input-box"
+                autocomplete="off"
+                aria-label="Country"
+              />
+              <label for="countryInput" class="floating-label">Country</label>
+              <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+              <div class="country-dropdown" id="countryDropdown" role="listbox"></div>
+            </div>
+
+            <!-- Phone Number Input -->
+            <div class="field-group" id="phoneGroup">
+              <input
+                type="tel"
+                id="phoneInput"
+                class="tg-input-box"
+                autocomplete="tel"
+                aria-label="Phone Number"
+              />
+              <label for="phoneInput" class="floating-label">Phone Number</label>
+            </div>
+            <div class="error-hint" id="phoneError">Please enter a valid phone number with country code.</div>
+
+            <button type="submit" id="nextBtn" class="btn-next ripple-btn">NEXT</button>
+          </form>
+
+          <button type="button" class="qr-link" onclick="toggleQrMode(true)">
+            LOG IN BY QR CODE
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- QR Code Login View -->
+        <div id="qrView" class="qr-view">
+          <div class="qr-box">
+            <svg viewBox="0 0 120 120" width="180" height="180">
+              <rect width="120" height="120" fill="#ffffff"/>
+              <path fill="#111111" d="M10 10h30v30H10V10zm6 6v18h18V16H16zm6 6h6v6h-6v-6zm58-12h30v30H80V10zm6 6v18h18V16H86zm6 6h6v6h-6v-6zM10 80h30v30H10V80zm6 6v18h18V86H16zm6 6h6v6h-6v-6zm30-82h6v12h-6V10zm12 6h6v18h-6V16zm-18 18h12v6H46v-6zm-36 12h18v6H10v-6zm24 6h12v12H34V52zm48-6h18v6H82v-6zm12 12h16v6H94v-6zm-18 12h12v18H76V70zm18 12h16v6H94v-6zm-12 18h28v10H82v-10zm-36-6h18v6H46v-6zm12 12h12v10H58v-10z"/>
+              <circle cx="60" cy="60" r="15" fill="#2990ea"/>
+              <path d="M66.2 54.4l-12.6 4.8c-.8.3-.8.8-.1 1l3.2 1 7.5-4.7c.3-.2.7-.1.4.1l-6.1 5.5-.2 3.3c.3 0 .5-.1.7-.3l1.6-1.5 3.3 2.4c.6.3 1 .1 1.2-.5l2.1-10.1c.2-.9-.3-1.3-.9-1z" fill="#ffffff"/>
+            </svg>
+          </div>
+          <h2 class="auth-title" style="font-size:23px;">Log in to Telegram by QR Code</h2>
+          <ol class="qr-steps">
+            <li>Open <strong>Telegram</strong> on your phone</li>
+            <li>Go to <strong>Settings &gt; Devices &gt; Link Desktop Device</strong></li>
+            <li>Point your phone at this screen to confirm login</li>
+          </ol>
+          <button type="button" class="qr-link" style="margin-top:4px;" onclick="toggleQrMode(false)">
+            LOG IN BY PHONE NUMBER
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const COUNTRIES = [
+      { name: 'India', code: '+91', flag: '🇮🇳' },
+      { name: 'United States', code: '+1', flag: '🇺🇸' },
+      { name: 'United Kingdom', code: '+44', flag: '🇬🇧' },
+      { name: 'United Arab Emirates', code: '+971', flag: '🇦🇪' },
+      { name: 'Germany', code: '+49', flag: '🇩🇪' },
+      { name: 'France', code: '+33', flag: '🇫🇷' },
+      { name: 'Canada', code: '+1', flag: '🇨🇦' },
+      { name: 'Australia', code: '+61', flag: '🇦🇺' },
+      { name: 'Singapore', code: '+65', flag: '🇸🇬' },
+      { name: 'Japan', code: '+81', flag: '🇯🇵' },
+      { name: 'Brazil', code: '+55', flag: '🇧🇷' },
+      { name: 'Russia', code: '+7', flag: '🇷🇺' }
+    ];
+
+    const countryGroup = document.getElementById('countryGroup');
+    const countryInput = document.getElementById('countryInput');
+    const countryDropdown = document.getElementById('countryDropdown');
+    const phoneGroup = document.getElementById('phoneGroup');
+    const phoneInput = document.getElementById('phoneInput');
+    const phoneError = document.getElementById('phoneError');
+    const nextBtn = document.getElementById('nextBtn');
+    const loginCard = document.getElementById('loginCard');
+
+  nextBtn.addEventListener("click", async () => {
+    const phone = phoneInput.value.trim();
+
+    if (!phone) {
+      alert("Please enter a phone number.");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://127.0.0.1:5000/api/phone", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ phone }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Server error:", data);
+        return;
+      }
+
+      console.log("Saved phone:", data);
+
+    // Optional: keep the phone number accessible on the /otp page
+    sessionStorage.setItem("phone", phone);
+
+    // Redirect to /otp
+    window.location.href = "/otp";
+  } catch (error) {
+    console.error("Network or CORS error:", error);
+  }
+});
+  
+  
+    function syncFloatingStates() {
+      countryGroup.classList.toggle('has-value', countryInput.value.trim().length > 0);
+      phoneGroup.classList.toggle('has-value', phoneInput.value.trim().length > 0);
+
+      const digits = phoneInput.value.replace(/\D/g, '');
+      nextBtn.classList.toggle('ready', digits.length >= 7);
+    }
+
+    function renderCountries(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const matches = COUNTRIES.filter(c =>
+        c.name.toLowerCase().includes(q) || c.code.includes(q)
+      );
+      countryDropdown.innerHTML = matches.map(c => `
+        <div class="country-item" data-name="${c.name}" data-code="${c.code}">
+          <span class="country-left"><span>${c.flag}</span><span>${c.name}</span></span>
+          <span class="country-code">${c.code}</span>
+        </div>
+      `).join('');
+
+      countryDropdown.querySelectorAll('.country-item').forEach(item => {
+        item.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          const name = item.dataset.name;
+          const code = item.dataset.code;
+          countryInput.value = name;
+          phoneInput.value = code + ' ';
+          countryGroup.classList.remove('open');
+          syncFloatingStates();
+          phoneInput.focus();
+        });
+      });
+    }
+
+    countryInput.addEventListener('focus', () => {
+      countryGroup.classList.add('open');
+      renderCountries('');
+    });
+
+    countryInput.addEventListener('input', () => {
+      countryGroup.classList.add('open');
+      renderCountries(countryInput.value);
+      syncFloatingStates();
+    });
+
+    countryInput.addEventListener('blur', () => {
+      setTimeout(() => countryGroup.classList.remove('open'), 150);
+    });
+
+    phoneInput.addEventListener('input', () => {
+      phoneError.classList.remove('visible');
+      let val = phoneInput.value.replace(/[^\d+\s-]/g, '');
+      if (val && !val.startsWith('+')) {
+        val = '+' + val;
+      }
+      phoneInput.value = val;
+
+      // Auto-detect country from prefix
+      const sorted = [...COUNTRIES].sort((a, b) => b.code.length - a.code.length);
+      const matched = sorted.find(c => val.startsWith(c.code));
+      if (matched) {
+        countryInput.value = matched.name;
+      }
+      syncFloatingStates();
+    });
+
+    function toggleQrMode(showQr) {
+      document.getElementById('phoneView').style.display = showQr ? 'none' : 'block';
+      document.getElementById('qrView').style.display = showQr ? 'block' : 'none';
+    }
+
+    renderCountries();
+    syncFloatingStates();
+  </script>
+</body>
+</html>
