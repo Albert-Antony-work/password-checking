@@ -72,7 +72,32 @@ html, body {
 .ripple-btn-outline .ripple-wave {
   background-color: rgba(41, 144, 234, 0.16);
 }
+/* ലോഡിങ് സർക്കിൾ കണ്ടെയ്നർ */
+.loader-container {
+    display: none; /* ആദ്യം ഹൈഡ് ചെയ്ത് വെക്കുന്നു */
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+}
 
+/* ടെലഗ്രാം സ്റ്റൈൽ കറങ്ങുന്ന സർക്കിൾ */
+.telegram-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3.5px solid rgba(36, 129, 204, 0.2); /* ഇളം നീല ബാക്ക്ഗ്രൗണ്ട് */
+    border-top-color: #2481cc; /* ടെലഗ്രാം നീല നിറം */
+    border-radius: 50%;
+    animation: telegram-spin 0.8s cubic-bezier(0.4, 0.15, 0.6, 0.85) infinite;
+}
+
+@keyframes telegram-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
 @keyframes tgRipple {
   to {
     transform: scale(3.5);
